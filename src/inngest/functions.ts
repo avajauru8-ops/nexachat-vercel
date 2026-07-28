@@ -6,8 +6,7 @@ const supabaseServiceKey = process.env.SUPABASE_SECRET_KEY || process.env.NEXT_P
 const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
 export const processWebhookEvent = inngest.createFunction(
-  { id: 'process-instagram-webhook' },
-  { event: 'instagram/webhook.received' },
+  { id: 'process-instagram-webhook', triggers: [{ event: 'instagram/webhook.received' }] },
   async ({ event, step }) => {
     const body = event.data
 
