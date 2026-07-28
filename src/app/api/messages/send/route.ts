@@ -38,9 +38,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Conversa não encontrada' }, { status: 404 });
     }
 
-    const igScopedId = (conversation.contacts as any).ig_scoped_id;
-    const igUserId = (conversation.instagram_accounts as any).ig_user_id;
-    const pageAccessToken = (conversation.instagram_accounts as any).access_token;
+    const contact = conversation.contacts as unknown as { ig_scoped_id: string };
+    const igAccount = conversation.instagram_accounts as unknown as { ig_user_id: string, access_token: string };
+
+    const igScopedId = contact?.ig_scoped_id;
+    const igUserId = igAccount?.ig_user_id;
+    const pageAccessToken = igAccount?.access_token;
 
     if (!igScopedId || !igUserId || !pageAccessToken) {
       return NextResponse.json({ error: 'Dados da conta/contato incompletos para disparo' }, { status: 400 });
@@ -91,8 +94,9 @@ export async function POST(request: Request) {
     await supabase.from('conversations').update({ last_interaction_at: new Date().toISOString() }).eq('id', conversationId);
 
     return NextResponse.json({ success: true, message: messageData });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Erro no disparador de mensagens:', error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    return NextResponse.json({ error: errorMessage }, { status: 500 });
   }
 }
